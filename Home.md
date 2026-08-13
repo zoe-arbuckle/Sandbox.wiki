@@ -10,29 +10,63 @@ Strengthen advanced backend engineering skills in:
 
 ## Learning Tools
 - [[Github Copilot|AI Prompts]]
+- [Microsoft Learn](https://learn.microsoft.com/en-us/dotnet/)
 
 ## Topics
-### Advanced C# Language Features
+### Language Fundamentals
+- [[LINQ]]
+
+### Advanced Language Features
 - [[Generics]]
 
 
 ## Planned Future Topics
+### Language Fundamentals
+- LINQ
 - Async/Await
-- Memory and Performance Fundamentals
+- Delegates, Events, and Lambda Expressions
+- Nullable Reference Types
+- Properties and Indexers
+
+### Advanced Language Features
+- Reliability Engineering
+- Dynamic Methods
+- Fluent Builders
+
+### Object Oriented & Functional Patterns
+- Inheritance and Polymorphism
+- Composition vs Inheritance
+- Extension Methods
+- Functional Programming Basics
+
+### .NET Ecosystem and Performance
+- Dependency Injection & IServiceProvider
+- Collections and Data Structures
+- String Handling & Immutability
+- Memory and Garbage Collection
+- Reflection & Attributes
+
+### Practical & Applied Topics
+- Unit Testing, Mocking, and Test Driven Development
+- Exception Handling & Custom Exceptions
+- HTTP & REST API concepts
+
+### Communication & Leadership
+- Architecture Communication
+- Design Reviews
+- Mentoring & Knowledge Scaling
+
+### Architecture and Distributed Systems
 - Architectural styles
 - API Design at Scale
-- Architecture Communication
 - Database Performance
 - Caching Strategies
 - High Throughput APIS
+- Distributed Tracing
+
+### Cloud Development and Deployment
 - Containerization
 - Kubernetes Concepts
 - Cloud Architecture Patterns
 - Infrastructure as Code
 - Observability Fundamentals
-- Distributed Tracing
-- Reliability Engineering
-- Design Reviews
-- Mentoring & Knowledge Scaling
-- Dynamic Methods
-- Fluent Builders
