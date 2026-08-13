@@ -9,11 +9,11 @@ Strengthen advanced backend engineering skills in:
 - Architecture communication and technical influence
 
 ## Learning Tools
-- [Github Copilot](<\Learning_Tools\AI Prompts.md>)
+- [[Github Copilot|AI Prompts]]
 
 ## Topics
 ### Advanced C# Language Features
-- [Generics](\Topics\Language_Features\Generics.md)
+- [[Generics]]
 
 
 ## Planned Future Topics
