@@ -289,10 +289,12 @@ var bigAndRecent = bigOrders.And(recentOrders);
 ```
 
 ## Variance Decision Tree
-Is the type parameter used in **both** input and output positions?
-- YES -> invariant
-- NO -> 
-    - Only output -> covariant (out)
-	- Only input -> contravariant (in)
+```mermaid
+flowchart
+    A[Start] --> B{Is the type parameter used in **both** input and output positions?}
+	B -- Yes --> C[Invariant]
+	B -- Only output --> D["covariant (out)"]
+	B -- Only input --> E["contravariant (in)"]
+```
 
 # Example Project
