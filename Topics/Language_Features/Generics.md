@@ -297,4 +297,4 @@ flowchart
 	B -- Only input --> E["contravariant (in)"]
 ```
 
-# Example Project
+# [Example Project](https://github.com/zoe-arbuckle/Sandbox/tree/master/GenericNotificationSystem)
