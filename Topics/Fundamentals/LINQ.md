@@ -87,4 +87,44 @@ foreach (var obj in transformed)
 - Not realizing you can nest complex logic inside `Select`
 - Using `Select` when you only need to access properties (ok in some scenarios)
 
+### Combining Where & Select (Chaining)
+`Where` and `Select` can be combined to filter data and then transform only the data that needs to be transformed.
+
+```csharp
+List<int> numbers = new List<int> { 5, 12, 3, 18, 7, 25, 9 };
+
+// Example 1: Filter then transform (query syntax)
+var result1 = from num in numbers
+              where num > 10
+              select num * 2;
+
+Console.WriteLine("Numbers > 10, doubled:");
+foreach (var num in result1)
+    Console.WriteLine(num);  // Output: 24, 36, 50
+
+// Example 2: Same thing in method syntax (more common for chaining)
+var result2 = numbers.Where(n => n > 10).Select(n => n * 2);
+
+Console.WriteLine("\nSame result, method syntax:");
+foreach (var num in result2)
+    Console.WriteLine(num);
+
+// Example 3: Complex chaining with strings
+List<string> words = new List<string> { "apple", "banana", "cat", "dog", "elephant" };
+
+var longWordsUppercase = from word in words
+                         where word.Length > 3
+                         select word.ToUpper();
+
+Console.WriteLine("\nWords with length > 3, uppercase:");
+foreach (var word in longWordsUppercase)
+    Console.WriteLine(word);  // Output: APPLE, BANANA, ELEPHANT
+```
+
+#### Common Mistakes
+- Wrong order - it is more efficient to filter first, then transform
+- Forgetting LINQ operations can be chained together
+- Using nested loops instead of method chaining
+- Forgetting each operation returns a new `IEnumerable`
+
 # [Example Project]()
