@@ -303,36 +303,36 @@ a custom comparer.
 
 ```csharp
 // Example 1: Distinct on simple types
-        List<int> numbers = new List<int> { 1, 2, 2, 3, 3, 3, 4, 1, 5 };
-        
-        var uniqueNumbers = numbers.Distinct();
-        Console.WriteLine("Unique numbers:");
-        foreach (var num in uniqueNumbers)
-            Console.WriteLine(num);  // Output: 1, 2, 3, 4, 5
+List<int> numbers = new List<int> { 1, 2, 2, 3, 3, 3, 4, 1, 5 };
 
-        // Example 2: Distinct on strings
-        List<string> names = new List<string> { "Alice", "Bob", "Alice", "Charlie", "Bob" };
-        
-        var uniqueNames = names.Distinct();
-        Console.WriteLine("\nUnique names:");
-        foreach (var name in uniqueNames)
-            Console.WriteLine(name);  // Output: Alice, Bob, Charlie
+var uniqueNumbers = numbers.Distinct();
+Console.WriteLine("Unique numbers:");
+foreach (var num in uniqueNumbers)
+    Console.WriteLine(num);  // Output: 1, 2, 3, 4, 5
 
-        // Example 3: Distinct after projection
-        List<string> words = new List<string> { "apple", "apricot", "banana", "avocado" };
-        
-        var firstLetters = words.Select(w => w[0]).Distinct();
-        Console.WriteLine("\nUnique first letters:");
-        foreach (var letter in firstLetters)
-            Console.WriteLine(letter);  // Output: a, b
+// Example 2: Distinct on strings
+List<string> names = new List<string> { "Alice", "Bob", "Alice", "Charlie", "Bob" };
 
-        // Example 4: Distinct with OrderBy for sorted unique values
-        List<int> unsorted = new List<int> { 5, 2, 5, 1, 2, 3 };
-        
-        var sortedUnique = unsorted.Distinct().OrderBy(n => n);
-        Console.WriteLine("\nSorted unique numbers:");
-        foreach (var num in sortedUnique)
-            Console.WriteLine(num);  // Output: 1, 2, 3, 5
+var uniqueNames = names.Distinct();
+Console.WriteLine("\nUnique names:");
+foreach (var name in uniqueNames)
+    Console.WriteLine(name);  // Output: Alice, Bob, Charlie
+
+// Example 3: Distinct after projection
+List<string> words = new List<string> { "apple", "apricot", "banana", "avocado" };
+
+var firstLetters = words.Select(w => w[0]).Distinct();
+Console.WriteLine("\nUnique first letters:");
+foreach (var letter in firstLetters)
+    Console.WriteLine(letter);  // Output: a, b
+
+// Example 4: Distinct with OrderBy for sorted unique values
+List<int> unsorted = new List<int> { 5, 2, 5, 1, 2, 3 };
+
+var sortedUnique = unsorted.Distinct().OrderBy(n => n);
+Console.WriteLine("\nSorted unique numbers:");
+foreach (var num in sortedUnique)
+    Console.WriteLine(num);  // Output: 1, 2, 3, 5
 ```
 
 #### Common Mistakes
@@ -342,4 +342,145 @@ a custom comparer.
 - using `Distinct()` multiple times when it should only be used once
 - confusing `Distinct()` with `GroupBy()`
 
+### Join & Combining Collections
+`Join()` combines data from two collections based on a matching key. This is a more efficient way to correlate related data versus using a nested loop.
+`Join()` can be useful for matching customers with their orders, finding which students are in which classes, or correlating product IDs with product names.
+
+```csharp
+// Example 1: Simple join
+List<int> ids = new List<int> { 1, 2, 3 };
+List<(int Id, string Name)> names = new List<(int, string)>
+        {
+            (1, "Alice"),
+            (2, "Bob"),
+            (3, "Charlie")
+        };
+
+var joined = ids.Join(
+    names,
+    id => id,                           // outer key
+    name => name.Id,                    // inner key
+    (id, name) => new { id, name.Name } // result
+);
+
+Console.WriteLine("Joined data:");
+foreach (var item in joined)
+    Console.WriteLine($"ID: {item.id}, Name: {item.Name}");
+// Output: ID: 1, Name: Alice | ID: 2, Name: Bob | ID: 3, Name: Charlie
+
+// Example 2: Join with more complex scenario
+var students = new List<(int Id, string Name)>
+        {
+            (1, "Alice"),
+            (2, "Bob"),
+            (3, "Charlie")
+        };
+
+var enrollments = new List<(int StudentId, string Course)>
+        {
+            (1, "Math"),
+            (1, "English"),
+            (2, "Science"),
+            (3, "Math")
+        };
+
+var studentCourses = students.Join(
+    enrollments,
+    s => s.Id,
+    e => e.StudentId,
+    (s, e) => new { s.Name, e.Course }
+);
+
+Console.WriteLine("\nStudent Courses:");
+foreach (var item in studentCourses)
+    Console.WriteLine($"{item.Name}: {item.Course}");
+// Output: Alice: Math, Alice: English, Bob: Science, Charlie: Math
+
+// Example 3: Join with OrderBy for organized output
+var orderedCourses = students.Join(
+    enrollments,
+    s => s.Id,
+    e => e.StudentId,
+    (s, e) => new { s.Name, e.Course }
+).OrderBy(x => x.Name).ThenBy(x => x.Course);
+
+Console.WriteLine("\nStudent Courses (sorted):");
+foreach (var item in orderedCourses)
+    Console.WriteLine($"{item.Name}: {item.Course}");
+```
+
+#### Common Mistakes
+- Forgetting that `Join()` performs an inner join (only matching items)
+- Not understanding the parameter order: `Join(inner, outerKeySelector, innerKeySelector, resultSelector)`
+- Using nested `foreach` loops instead of `Join()` (inefficient)
+- Confusing `Join()` with `SelectMany()` (different purposes)
+- Not realizing the join key must match on both sides
+
+### Take, Skip & Pagination
+`Take()` and `Skip()` are used for pagination and limiting results.
+`Skip(n)` skips the first `n` elements, and `Take(n)` takes only the first `n` elements. Together they can be used for pagination,
+eg. `Skip(pageSize * (pageNumber -  1)).Take(pageSize)`. This is good for displaying results in batches, implementing "Load More" functionality,
+and limiting API responses.
+
+```csharp
+List<int> numbers = new List<int> { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+
+// Example 1: Take first 3
+var firstThree = numbers.Take(3);
+Console.WriteLine("First 3:");
+foreach (var num in firstThree)
+    Console.WriteLine(num);  // Output: 1, 2, 3
+
+// Example 2: Skip first 3, then take 3
+var middleThree = numbers.Skip(3).Take(3);
+Console.WriteLine("\nSkip 3, take 3:");
+foreach (var num in middleThree)
+    Console.WriteLine(num);  // Output: 4, 5, 6
+
+// Example 3: Pagination simulation
+List<string> items = Enumerable.Range(1, 25)
+    .Select(i => $"Item {i}")
+    .ToList();
+
+int pageSize = 5;
+int pageNumber = 2;  // Get page 2
+
+var page = items.Skip(pageSize * (pageNumber - 1))
+                .Take(pageSize);
+
+Console.WriteLine($"\nPage {pageNumber} (5 items per page):");
+foreach (var item in page)
+    Console.WriteLine(item);
+// Output: Item 6, Item 7, Item 8, Item 9, Item 10
+
+// Example 4: Skip at end (last 3 items)
+var exceptLast = numbers.SkipLast(3);
+Console.WriteLine("\nAll except last 3:");
+foreach (var num in exceptLast)
+    Console.WriteLine(num);  // Output: 1, 2, 3, 4, 5, 6, 7
+
+// Example 5: Take with OrderBy (proper pagination)
+var students = new List<(string Name, int Grade)>
+        {
+            ("Alice", 85),
+            ("Bob", 92),
+            ("Charlie", 78),
+            ("Diana", 88),
+            ("Eve", 95)
+        };
+
+var topThree = students.OrderByDescending(s => s.Grade)
+                       .Take(3);
+
+Console.WriteLine("\nTop 3 students by grade:");
+foreach (var student in topThree)
+    Console.WriteLine($"{student.Name}: {student.Grade}");
+```
+
+#### Common Mistakes
+- Calling `Take()` before `Skip()`
+- Using `Take()` without `Skip()` when you need pagination
+- Forgetting `Skip()` doesn't throw an error if `n` exceeds collection size
+- not sorting before pagination, which can cause inconsistent results
+- using `First()` or `Last()` when `Take()` would be more appropriate
 # [Example Project]()
