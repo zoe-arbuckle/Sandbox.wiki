@@ -483,4 +483,69 @@ foreach (var student in topThree)
 - Forgetting `Skip()` doesn't throw an error if `n` exceeds collection size
 - not sorting before pagination, which can cause inconsistent results
 - using `First()` or `Last()` when `Take()` would be more appropriate
+
+### SelectMany & Flattening Nested Collections
+`SelectMany()` flattens nested collections into a single sequence. This can be used to combine lists from multiple sources, 
+flatten parent-child relationshiops, or project one-to-many relationships.
+
+```csharp
+// Example 1: Simple flattening
+List<List<int>> nestedNumbers = new List<List<int>>
+        {
+            new List<int> { 1, 2, 3 },
+            new List<int> { 4, 5 },
+            new List<int> { 6, 7, 8, 9 }
+        };
+
+var flattened = nestedNumbers.SelectMany(list => list);
+Console.WriteLine("Flattened numbers:");
+foreach (var num in flattened)
+    Console.WriteLine(num);  // Output: 1, 2, 3, 4, 5, 6, 7, 8, 9
+
+// Example 2: SelectMany with transformation
+List<string> sentences = new List<string>
+        {
+            "Hello World",
+            "LINQ is great",
+            "C Sharp rocks"
+        };
+
+var allWords = sentences.SelectMany(s => s.Split(' '));
+Console.WriteLine("\nAll words:");
+foreach (var word in allWords)
+    Console.WriteLine(word);
+// Output: Hello, World, LINQ, is, great, C, Sharp, rocks
+
+// Example 3: Flattening parent-child relationships
+var departments = new List<(string Name, List<string> Employees)>
+        {
+            ("Engineering", new List<string> { "Alice", "Bob", "Charlie" }),
+            ("Sales", new List<string> { "Diana", "Eve" }),
+            ("HR", new List<string> { "Frank" })
+        };
+
+var allEmployees = departments.SelectMany(d => d.Employees);
+Console.WriteLine("\nAll employees:");
+foreach (var emp in allEmployees)
+    Console.WriteLine(emp);
+// Output: Alice, Bob, Charlie, Diana, Eve, Frank
+
+// Example 4: SelectMany with index and result projection
+var result = departments.SelectMany(
+    d => d.Employees,
+    (dept, emp) => new { Department = dept.Name, Employee = emp }
+);
+
+Console.WriteLine("\nDepartments with employees:");
+foreach (var item in result)
+    Console.WriteLine($"{item.Employee} works in {item.Department}");
+```
+
+#### Common Mistakes
+- Confusing `SelectMany()` with `Select()` - `Select()` keeps nesting
+- Not understanding that `SelectMany()` produces a cross-join when used with multiple sequences
+- Forgetting to handle the selector parameter correctly
+- using nested loops instead of `SelectMany()`
+- Not realizing `SelectMany()` can change the result type
+
 # [Example Project]()
