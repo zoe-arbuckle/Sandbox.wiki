@@ -238,4 +238,61 @@ foreach (var student in sortedStudents)
 - Not realizing `OrderBy()` returns `IOrderedEnumerable` 
 - Sorting by string without considering case sensitivity
 
+### GroupBy & Grouping Data
+`GroupBy()` organizes data into groups based on a key. This results in a collection of collections where items with the same key are grouped together.
+This is useful for aggregating data by category, generating summaries, and analyzing patterns in data.
+
+```csharp
+List<int> numbers = new List<int> { 1, 2, 2, 3, 3, 3, 4, 4, 4, 4 };
+
+// Example 1: Group by number value
+var grouped = numbers.GroupBy(n => n);
+
+Console.WriteLine("Numbers grouped by value:");
+foreach (var group in grouped)
+{
+    Console.WriteLine($"Number {group.Key}: appears {group.Count()} times");
+}
+// Output:
+// Number 1: appears 1 times
+// Number 2: appears 2 times
+// Number 3: appears 3 times
+// Number 4: appears 4 times
+
+// Example 2: Group words by length
+List<string> words = new List<string> { "cat", "dog", "elephant", "ant", "bird", "tiger" };
+
+var groupedByLength = words.GroupBy(w => w.Length);
+
+Console.WriteLine("\nWords grouped by length:");
+foreach (var group in groupedByLength)
+{
+    Console.WriteLine($"Length {group.Key}: {string.Join(", ", group)}");
+}
+// Output:
+// Length 3: cat, dog, ant
+// Length 4: bird
+// Length 5: tiger
+// Length 8: elephant
+
+// Example 3: Group with aggregation
+List<int> scores = new List<int> { 85, 92, 78, 85, 88, 78, 92, 95 };
+
+var scoreGroups = scores.GroupBy(s => s)
+                        .OrderByDescending(g => g.Key);
+
+Console.WriteLine("\nScores with frequency:");
+foreach (var group in scoreGroups)
+{
+    Console.WriteLine($"Score {group.Key}: occurs {group.Count()} times");
+}
+```
+
+#### Common Mistakes
+- `GroupBy()` returns `IGrouping<TKey, TElement>`, not a list
+- not iterating through groups correctly - each group needs its own `foreach`
+- confusing `GroupBy()` with sorting
+- trying to use `FirstOrDefault()` or `Count()` on a group without iterating properly
+- LINQ methods can be applied to each group independently
+
 # [Example Project]()
