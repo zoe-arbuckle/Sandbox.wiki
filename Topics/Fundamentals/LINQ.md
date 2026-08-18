@@ -127,4 +127,57 @@ foreach (var word in longWordsUppercase)
 - Using nested loops instead of method chaining
 - Forgetting each operation returns a new `IEnumerable`
 
+### FirstOrDefault, SingleOrDefault, & Aggregation
+These can be used when you need a **single value** or **summary** of your data, and are terminal operations eg. query is executed immediately.
+
+- `FirstOrDefault()` - Gets the first element, or a default value if none exist
+- `SingleOrDefault()` - Gets the single element, or default if none/multiple exist (throws if multiple)
+- `Count()` - Counts elements (optionally with a condition)
+- `Sum()`, `Average()`, `Max()`, `Min()` - Aggregate numeric values
+- `Any()` - Checks if any element matches a condition
+- `All()` - Checks if all elements match a condition
+
+```csharp
+List<int> numbers = new List<int> { 5, 10, 15, 20, 25 };
+
+// FirstOrDefault
+int first = numbers.FirstOrDefault();
+Console.WriteLine($"First: {first}");  // Output: 5
+
+int firstOver12 = numbers.FirstOrDefault(n => n > 12);
+Console.WriteLine($"First over 12: {firstOver12}");  // Output: 15
+
+// Count with condition
+int countOver15 = numbers.Count(n => n > 15);
+Console.WriteLine($"Count over 15: {countOver15}");  // Output: 2
+
+// Sum, Average, Max, Min
+int sum = numbers.Sum();
+double average = numbers.Average();
+int max = numbers.Max();
+int min = numbers.Min();
+
+Console.WriteLine($"Sum: {sum}, Avg: {average}, Max: {max}, Min: {min}");
+// Output: Sum: 75, Avg: 15, Max: 25, Min: 5
+
+// Any and All
+bool hasOver20 = numbers.Any(n => n > 20);
+bool allOver5 = numbers.All(n => n > 5);
+
+Console.WriteLine($"Has over 20: {hasOver20}");  // Output: True
+Console.WriteLine($"All over 5: {allOver5}");     // Output: True
+
+// Empty collection example
+List<int> empty = new List<int>();
+int emptyFirst = empty.FirstOrDefault();  // Returns 0 (default for int)
+Console.WriteLine($"Empty list first: {emptyFirst}");  // Output: 0
+```
+
+#### Common Mistakes
+- Using `First()` instead of `FirstOrDefault()` when the sequence might be empty
+- Confusing `FirstOrDefault()` with `SingleOrDefault()`: first gets the first, single expects exactly one
+- Forgetting these operations **execute immediately**
+- Using `Count()` on large collections when `Any()` would be more efficient
+- Not handling the potential `null` return value from `FirstOrDefault()`
+
 # [Example Project]()
