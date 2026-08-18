@@ -180,4 +180,62 @@ Console.WriteLine($"Empty list first: {emptyFirst}");  // Output: 0
 - Using `Count()` on large collections when `Any()` would be more efficient
 - Not handling the potential `null` return value from `FirstOrDefault()`
 
+### OrderBy, ThenBy & Sorting
+LINQ provides the following methods to order collections:
+- `OrderBy()` - sort in ascending order
+- `OrderByDescending()` - sort in descending order
+- `ThenBy()`/ `ThenByDescending()` - add secondary sort criteria (must be after `OrderBy`)
+
+This allows you to sort by any property or computed value, chain multiple sort criteria, and makes syntax clean and readable.
+
+```csharp
+List<int> numbers = new List<int> { 5, 2, 8, 1, 9, 3 };
+
+// Example 1: Simple ascending sort
+var ascending = numbers.OrderBy(n => n);
+Console.WriteLine("Ascending:");
+foreach (var num in ascending)
+    Console.WriteLine(num);  // Output: 1, 2, 3, 5, 8, 9
+
+// Example 2: Descending sort
+var descending = numbers.OrderByDescending(n => n);
+Console.WriteLine("\nDescending:");
+foreach (var num in descending)
+    Console.WriteLine(num);  // Output: 9, 8, 5, 3, 2, 1
+
+// Example 3: Sort strings by length, then alphabetically
+List<string> words = new List<string> { "apple", "cat", "banana", "dog", "elephant" };
+
+var sorted = words.OrderBy(w => w.Length)      // First by length (ascending)
+                  .ThenBy(w => w);              // Then alphabetically
+
+Console.WriteLine("\nBy length, then alphabetically:");
+foreach (var word in sorted)
+    Console.WriteLine(word);  // Output: cat, dog, apple, banana, elephant
+
+// Example 4: Sort complex data (students by grade, then by name)
+var students = new List<(string Name, int Grade)>
+        {
+            ("Alice", 85),
+            ("Bob", 92),
+            ("Charlie", 85),
+            ("Diana", 78)
+        };
+
+var sortedStudents = students.OrderByDescending(s => s.Grade)  // Highest grade first
+                             .ThenBy(s => s.Name);               // Then alphabetically
+
+Console.WriteLine("\nStudents by grade (desc), then name (asc):");
+foreach (var student in sortedStudents)
+    Console.WriteLine($"{student.Name}: {student.Grade}");
+// Output: Bob: 92, Alice: 85, Charlie: 85, Diana: 78
+```
+
+#### Common Mistakes
+- Using `OrderBy()` without `ThenBy()` when you need multiple sort levels
+- Forgetting that `ThenBy()` must follow `OrderBy()`
+- Trying to sort with `Where` or `Select` before `OrderBy()` - inefficient, sort should come last
+- Not realizing `OrderBy()` returns `IOrderedEnumerable` 
+- Sorting by string without considering case sensitivity
+
 # [Example Project]()
