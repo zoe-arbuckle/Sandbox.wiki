@@ -295,4 +295,51 @@ foreach (var group in scoreGroups)
 - trying to use `FirstOrDefault()` or `Count()` on a group without iterating properly
 - LINQ methods can be applied to each group independently
 
+### Distinct & Removing Duplicates
+`Distinct()` removes duplicate elements from a collection. This can be useful if you want unique values from a dataset,
+need to eliminate redundancy, or are combining multiple data sources with potential overlap.
+This works for simple types (int, string) out of the box, but for custom objects you need to implement `IEquatable<T>` or provide
+a custom comparer.
+
+```csharp
+// Example 1: Distinct on simple types
+        List<int> numbers = new List<int> { 1, 2, 2, 3, 3, 3, 4, 1, 5 };
+        
+        var uniqueNumbers = numbers.Distinct();
+        Console.WriteLine("Unique numbers:");
+        foreach (var num in uniqueNumbers)
+            Console.WriteLine(num);  // Output: 1, 2, 3, 4, 5
+
+        // Example 2: Distinct on strings
+        List<string> names = new List<string> { "Alice", "Bob", "Alice", "Charlie", "Bob" };
+        
+        var uniqueNames = names.Distinct();
+        Console.WriteLine("\nUnique names:");
+        foreach (var name in uniqueNames)
+            Console.WriteLine(name);  // Output: Alice, Bob, Charlie
+
+        // Example 3: Distinct after projection
+        List<string> words = new List<string> { "apple", "apricot", "banana", "avocado" };
+        
+        var firstLetters = words.Select(w => w[0]).Distinct();
+        Console.WriteLine("\nUnique first letters:");
+        foreach (var letter in firstLetters)
+            Console.WriteLine(letter);  // Output: a, b
+
+        // Example 4: Distinct with OrderBy for sorted unique values
+        List<int> unsorted = new List<int> { 5, 2, 5, 1, 2, 3 };
+        
+        var sortedUnique = unsorted.Distinct().OrderBy(n => n);
+        Console.WriteLine("\nSorted unique numbers:");
+        foreach (var num in sortedUnique)
+            Console.WriteLine(num);  // Output: 1, 2, 3, 5
+```
+
+#### Common Mistakes
+- Calling `Distinct()` on complex objects and expecting it to work without custom comparison logic
+- forgetting `Distinct()` uses the default equality comparer
+- not realizing `Distinct()` doesn't sort results
+- using `Distinct()` multiple times when it should only be used once
+- confusing `Distinct()` with `GroupBy()`
+
 # [Example Project]()
