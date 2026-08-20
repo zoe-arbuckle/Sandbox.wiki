@@ -548,4 +548,4 @@ foreach (var item in result)
 - using nested loops instead of `SelectMany()`
 - Not realizing `SelectMany()` can change the result type
 
-# [Example Project]()
+# [Example Project](https://github.com/zoe-arbuckle/Sandbox/tree/master/LINQ)
