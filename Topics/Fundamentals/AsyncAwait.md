@@ -188,3 +188,67 @@ Rule of thumb:
 - Blocking on async code, causing a deadlock
 - Using `ConfigureAwait(true)` in library code - this is wrong because you don't control the caller
 - Mixing contexts in a chain - pick one approach
+
+### Advanced Async Patterns
+#### `ValueTask` vs `Task`
+`Task` is a class, and therefore always allocates memory on every call. It is better for long-running operations.
+
+`ValueTask` is a struct, and therefore has zero allocation if the operation completes synchronously. This is great for 
+cache lookups and validation checks, and should be used when most calls complete immediately.
+
+```csharp
+public ValueTask<User> GetUserAsync(int id)
+{
+    if (_cache.TryGetValue(id, out var user))
+    {
+        return new ValueTask<User>(user); // Sync, no allocation
+    }
+    return new ValueTask<User>(FetchFromDatabaseAsync(id)); // Async
+}
+```
+
+#### Async Streams (`IAsyncEnumerable<T>`)
+Instead of waiting for all data then returning a list, return data as it becomes available.
+```csharp
+// Old: Wait for all, then return
+async Task<List<User>> GetAllUsers() 
+{
+    // Must wait for all 1000 users... slow!
+    return allUsers;
+}
+
+// New: Stream one at a time
+async IAsyncEnumerable<User> GetAllUsers()
+{
+    foreach (var user in users)
+        yield return user; // Return immediately as available
+}
+
+// Usage
+await foreach (var user in GetAllUsers()) // Process as they arrive
+{
+    Console.WriteLine(user);
+}
+```
+
+#### `CancellationToken`
+`CancellationToken` allows you to gracefully stop aysnc operations. This is critical for timeouts, user-initiated cancellation,
+and cleanup before shutdown.
+```csharp
+public async Task FetchDataAsync(CancellationToken ct)
+{
+    await Task.Delay(2000, ct); // Can be cancelled
+}
+
+// Usage - timeout after 1 second
+using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(1)))
+{
+    await FetchDataAsync(cts.Token);
+}
+```
+
+#### Common Mistakes
+- Using `Task` for cached lookups
+- Blocking on async streams
+- Ignoring `CancellationToken`
+- Not disposing `CancellationTokenSource`
