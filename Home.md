@@ -22,7 +22,6 @@ Strengthen advanced backend engineering skills in:
 
 ## Planned Future Topics
 ### Language Fundamentals
-- LINQ
 - Async/Await
 - Delegates, Events, and Lambda Expressions
 - Nullable Reference Types
