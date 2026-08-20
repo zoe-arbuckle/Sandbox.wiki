@@ -58,8 +58,7 @@ public static async Task Main(string[] args)
 - `async void` (except for event handlers) - hard to track when `async void` methods complete, and exceptions are hard to catch. It is 
  best to use `async Task` or `async Task<T>`
 
-
- ### Parallel Async Operations with `Task.WhenAll()` and `Task.WhenAny()`
+### Parallel Async Operations with `Task.WhenAll()` and `Task.WhenAny()`
 
 When you have multiple async operations, they can be run either sequentially or parallelly. 
 
@@ -106,3 +105,86 @@ public async Task FirstAvailableFetch()
 - not handling exceptions in `Task.WhenAll()`
 - forgetting to await the result from `Task.WhenAny()`
 
+### Exception Handling in Async Code
+Exception handling in asynchronous code looks similar to synchronous code, but with some critical differences.
+
+- Single exception: thrown normally from an async method, caught in `catch`
+```csharp
+try
+{
+    await FetchUserAsync(1);
+}
+catch (HttpRequestException ex)
+{
+    Console.WriteLine($"Error: {ex.Message}");
+}
+```
+- Multiple exceptions: from `Task.WhenAll()`, multiple failures are wrapped in `AggregateException`. When there is only one failure, 
+the original exception type is rethrown.
+```csharp
+try
+{
+    Task[] tasks = new[] {
+        FetchUserAsync(1),
+        FetchUserAsync(2), // Fails
+        FetchUserAsync(3)  // Fails
+    };
+    await Task.WhenAll(tasks);
+}
+catch (AggregateException ex)
+{
+    foreach (var innerEx in ex.InnerExceptions)
+    {
+        Console.WriteLine($"Error: {innerEx.Message}");
+    }
+}
+```
+- `Task.WhenAny()`: Only throws if the winning task fails
+- `finally` blocks: always execute, even in async code
+- Hidden exceptions: if a task is not awaited, exceptions won't be caught
+
+#### Common Mistakes
+- Catching `HttpRequestException` instead of `AggregateException`
+- Not awaiting, so exceptions are lost
+- Forgetting async operations can throw in `finally` - async code in `finally` should be wrapped as well
+
+### `ConfigureAwait()` and Synchronization Context
+Synchronization context is C#'s way of managing which thread executes code after an `await`. This is critical for performance
+and avoiding deadlocks.
+
+After `await`, where does execution resume?
+
+By default, async methods try to return to the original context, eg. If called from the UI thread, it returns to the UI thread after await. This is useful for UI updates but adds overhead.
+
+`ConfigureAwait()` lets you control this behavior: 
+- `ConfigureAwait(true)` is the default - tries to return the original context
+```csharp
+public async Task<string> FetchDataAsync()
+{
+    // After this await, execution returns to the calling context
+    string data = await httpClient.GetStringAsync("...");
+    return data;
+}
+```
+- `ConfigureAwait(false)` ignores the context, and uses any thread from the thread pool
+```csharp
+public async Task<string> FetchDataAsync()
+{
+    // After this await, don't bother returning to original context
+    string data = await httpClient.GetStringAsync("...").ConfigureAwait(false);
+    return data;
+}
+```
+
+This matters because the UI thread is precious and limited, and should be released for other work if not needed. 
+This improves performance in library code and prevents deadlocks
+
+Rule of thumb:
+- *Library code (methods others will call)*: Use `ConfigureAwait(false)`
+- *UI Code (updating UI controls)*: Use `ConfigureAwait(true)` or omit
+- *Server/console code*: Usually use `ConfigureAwait(false)`
+
+#### Common Mistakes
+- Blocking on async code, causing a deadlock
+- Using `ConfigureAwait(true)` in library code - this is wrong because you don't control the caller
+- Mixing contexts in a chain - pick one approach
