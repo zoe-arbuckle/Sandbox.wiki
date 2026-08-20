@@ -10,7 +10,7 @@ For each lesson:
 2. Show a simple example
 3. Show a production-quality example
 4. Describe common mistakes
-5. Give me an exercies
+5. Give me an exercise
 6. Review my solution after I complete it
 ```
 

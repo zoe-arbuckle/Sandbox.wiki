@@ -15,14 +15,13 @@ Strengthen advanced backend engineering skills in:
 ## Topics
 ### Language Fundamentals
 - [[LINQ]]
+- [[AsyncAwait]]
 
 ### Advanced Language Features
 - [[Generics]]
 
-
 ## Planned Future Topics
 ### Language Fundamentals
-- Async/Await
 - Delegates, Events, and Lambda Expressions
 - Nullable Reference Types
 - Properties and Indexers
